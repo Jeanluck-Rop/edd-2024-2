@@ -1,0 +1,3113 @@
+diff --git a/src/main/java/mx/unam/ciencias/edd/ArbolAVL.java b/src/main/java/mx/unam/ciencias/edd/ArbolAVL.java
+index 4352817..4780fc1 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ArbolAVL.java
++++ b/src/main/java/mx/unam/ciencias/edd/ArbolAVL.java
+@@ -23,6 +23,7 @@ public class ArbolAVL<T extends Comparable<T>>
+          */
+         public VerticeAVL(T elemento) {
+             // Aquí va su código.
++	    super(elemento);
+         }
+ 
+         /**
+@@ -31,6 +32,7 @@ public class ArbolAVL<T extends Comparable<T>>
+          */
+         @Override public int altura() {
+             // Aquí va su código.
++	    return altura;
+         }
+ 
+         /**
+@@ -39,6 +41,7 @@ public class ArbolAVL<T extends Comparable<T>>
+          */
+         @Override public String toString() {
+             // Aquí va su código.
++	    return String.format("%s %d/%d", elemento.toString(), altura, balance(this));
+         }
+ 
+         /**
+@@ -55,6 +58,7 @@ public class ArbolAVL<T extends Comparable<T>>
+             if (objeto == null || getClass() != objeto.getClass())
+                 return false;
+             @SuppressWarnings("unchecked") VerticeAVL vertice = (VerticeAVL)objeto;
++	    return (altura == vertice.altura && super.equals(objeto));
+         }
+     }
+ 
+@@ -80,6 +84,7 @@ public class ArbolAVL<T extends Comparable<T>>
+      */
+     @Override protected Vertice nuevoVertice(T elemento) {
+         // Aquí va su código.
++	return new VerticeAVL(elemento);
+     }
+ 
+     /**
+@@ -90,6 +95,9 @@ public class ArbolAVL<T extends Comparable<T>>
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	super.agrega(elemento);
++	VerticeAVL valv = valve(ultimoAgregado.padre);
++	rebalance(valv);
+     }
+ 
+     /**
+@@ -99,6 +107,14 @@ public class ArbolAVL<T extends Comparable<T>>
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	VerticeAVL v = valve(busca(elemento));
++	if(v == null)
++            return;
++	elementos--;
++	if(v.izquierdo != null && v.derecho != null)
++	    v = valve(intercambiaEliminable(v));
++	eliminaVertice(v);
++	rebalance(valve(v.padre));
+     }
+ 
+     /**
+@@ -126,4 +142,74 @@ public class ArbolAVL<T extends Comparable<T>>
+                                                 "girar a la derecha por el " +
+                                                 "usuario.");
+     }
++
++    /**
++     *
++     */
++    private void rebalance(VerticeAVL vavl) {
++	if(vavl == null)
++	    return;
++	
++	ajuste(vavl);
++	if(balance(vavl) == -2) {
++	    VerticeAVL hd = valve(vavl.derecho);
++	    if(balance(hd) == 1) {
++		super.giraDerecha(hd);
++		ajuste(hd);
++	    }
++	    super.giraIzquierda(vavl);
++	    ajuste(vavl);
++	    ajuste(hd);
++	}
++	if(balance(vavl) == 2) {
++	    VerticeAVL hi = valve(vavl.izquierdo);
++	    if(balance(hi) == -1) {
++		super.giraIzquierda(hi);
++		ajuste(hi);
++	    }
++	    super.giraDerecha(vavl);
++	    ajuste(vavl);
++	    ajuste(hi);
++	}
++	rebalance(valve(vavl.padre));
++    }
++
++    /**
++     *
++     */
++    private VerticeAVL valve(VerticeArbolBinario<T> v) {
++        return (VerticeAVL)v;
++    }
++    
++    /**
++     *
++     */
++    private int balance(VerticeAVL vavl){
++	return (h(valve(vavl.izquierdo)) - h(valve(vavl.derecho)));
++    }
++
++    /**
++     *
++     */
++    private int h(VerticeAVL vavl) {
++	if(vavl == null)
++	    return -1;
++	return vavl.altura;
++    }
++        
++    /**
++     *
++     */
++    private int ajuste(VerticeAVL vavl) {
++	int i = 1 + h(valve(vavl.izquierdo));
++	int d = 1 + h(valve(vavl.derecho));
++	return vavl.altura =  madMax(i, d);
++    }
++    
++    /**
++     *
++     */
++    private int madMax(int a, int b) {
++	return a > b ? a : b;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/ArbolBinario.java b/src/main/java/mx/unam/ciencias/edd/ArbolBinario.java
+index 27f393c..086755a 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ArbolBinario.java
++++ b/src/main/java/mx/unam/ciencias/edd/ArbolBinario.java
+@@ -30,6 +30,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         protected Vertice(T elemento) {
+             // Aquí va su código.
++	    this.elemento = elemento;
+         }
+ 
+         /**
+@@ -39,6 +40,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public boolean hayPadre() {
+             // Aquí va su código.
++	    return padre != null;
+         }
+ 
+         /**
+@@ -48,6 +50,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public boolean hayIzquierdo() {
+             // Aquí va su código.
++	    return izquierdo != null;
+         }
+ 
+         /**
+@@ -57,6 +60,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public boolean hayDerecho() {
+             // Aquí va su código.
++	    return derecho != null;
+         }
+ 
+         /**
+@@ -66,6 +70,9 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public VerticeArbolBinario<T> padre() {
+             // Aquí va su código.
++	    if (padre == null)
++		throw new NoSuchElementException("El vertice no tiene un padre.");  
++	    return padre;
+         }
+ 
+         /**
+@@ -75,8 +82,11 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public VerticeArbolBinario<T> izquierdo() {
+             // Aquí va su código.
++	    if (izquierdo == null)
++		throw new NoSuchElementException("El vertice no tiene un izquierdo.");
++	    return izquierdo;
+         }
+-
++	
+         /**
+          * Regresa el derecho del vértice.
+          * @return el derecho del vértice.
+@@ -84,6 +94,9 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public VerticeArbolBinario<T> derecho() {
+             // Aquí va su código.
++	    if (derecho == null)
++		throw new NoSuchElementException("El vertice no tiene un derecho.");
++	    return derecho;
+         }
+ 
+         /**
+@@ -92,6 +105,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public int altura() {
+             // Aquí va su código.
++	    return altura(this);
+         }
+ 
+         /**
+@@ -100,6 +114,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public int profundidad() {
+             // Aquí va su código.
++	    return padre == null ? 0 : 1 + padre.profundidad();
+         }
+ 
+         /**
+@@ -108,6 +123,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public T get() {
+             // Aquí va su código.
++	    return elemento;
+         }
+ 
+         /**
+@@ -125,6 +141,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+                 return false;
+             @SuppressWarnings("unchecked") Vertice vertice = (Vertice)objeto;
+             // Aquí va su código.
++	    return equals(this, vertice);
+         }
+ 
+         /**
+@@ -133,7 +150,40 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+          */
+         @Override public String toString() {
+             // Aquí va su código.
++	    return elemento.toString();
+         }
++	
++	/**
++	 *
++	 */
++	private int altura(Vertice v) {
++	    if(v == null)
++		return -1;
++	    
++	    int i = 1 + altura(v.izquierdo);
++	    int d = 1 + altura(v.derecho);
++	    return madMax(i, d);
++	    }
++	
++	/**
++	 *
++	 */
++	private int madMax(int a, int b) {
++	    return a > b ? a : b;
++	}
++
++	/**
++	 *
++	 **/
++	private boolean equals(Vertice v1, Vertice v2) {
++	    if (v1 == null && v2 == null)
++		return true;
++	    if (v1 == null || v2 == null)
++		return false;	
++	    return v1.elemento.equals(v2.elemento)
++		&& equals(v1.izquierdo, v2.izquierdo)
++		&& equals(v1.derecho, v2.derecho);
++	}
+     }
+ 
+     /** La raíz del árbol. */
+@@ -154,6 +204,8 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     public ArbolBinario(Coleccion<T> coleccion) {
+         // Aquí va su código.
++	for (T elemento : coleccion)
++	    agrega(elemento);
+     }
+ 
+     /**
+@@ -167,6 +219,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     protected Vertice nuevoVertice(T elemento) {
+         // Aquí va su código.
++	return new Vertice(elemento);
+     }
+ 
+     /**
+@@ -176,6 +229,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     public int altura() {
+         // Aquí va su código.
++	return raiz == null ? -1 : raiz.altura();
+     }
+ 
+     /**
+@@ -184,6 +238,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     @Override public int getElementos() {
+         // Aquí va su código.
++	return elementos;
+     }
+ 
+     /**
+@@ -194,6 +249,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     @Override public boolean contiene(T elemento) {
+         // Aquí va su código.
++	return busca(elemento) != null;
+     }
+ 
+     /**
+@@ -205,6 +261,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     public VerticeArbolBinario<T> busca(T elemento) {
+         // Aquí va su código.
++	return busca(elemento, raiz);
+     }
+ 
+     /**
+@@ -214,6 +271,9 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     public VerticeArbolBinario<T> raiz() {
+         // Aquí va su código.
++	if (raiz == null)
++	    throw new NoSuchElementException("Árbol vacío.");
++	return raiz;
+     }
+ 
+     /**
+@@ -223,6 +283,7 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     @Override public boolean esVacia() {
+         // Aquí va su código.
++	return raiz == null;
+     }
+ 
+     /**
+@@ -230,6 +291,8 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     @Override public void limpia() {
+         // Aquí va su código.
++	raiz = null;
++	elementos = 0;
+     }
+ 
+     /**
+@@ -244,6 +307,9 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+         @SuppressWarnings("unchecked")
+             ArbolBinario<T> arbol = (ArbolBinario<T>)objeto;
+         // Aquí va su código.
++	if (raiz == null && arbol.raiz == null)
++	    return true;
++       	return raiz.equals(arbol.raiz);
+     }
+ 
+     /**
+@@ -252,6 +318,9 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	if (raiz == null)
++	    return "";
++	return toString(raiz, 0, new boolean[altura() + 1]);
+     }
+ 
+     /**
+@@ -266,4 +335,55 @@ public abstract class ArbolBinario<T> implements Coleccion<T> {
+     protected Vertice vertice(VerticeArbolBinario<T> vertice) {
+         return (Vertice)vertice;
+     }
++
++    /**
++     *
++     */
++    private VerticeArbolBinario<T> busca(T e, Vertice v) {
++	if (v == null)
++	    return null;
++	if (v.elemento.equals(e))
++	    return v;
++	
++	VerticeArbolBinario<T> vi = busca(e, v.izquierdo);
++	VerticeArbolBinario<T> vd = busca(e, v.derecho);
++	if (vi != null)
++	    return vi;
++	return vd;
++    }
++
++    /**
++     *
++     */
++    private String dibujaEspacio(int n, boolean[] a) {
++	String s = "";
++	for (int i = 0; i <= n - 1; i++)
++	    s += a[i] ? "│  " : "   ";
++	return s;
++    }
++    
++    /**
++     *
++     */
++    private String toString(Vertice v, int n, boolean[] a) {
++	String s = v.toString() + "\n";
++	a[n] = true;	
++	if (v.izquierdo != null && v.derecho != null) {
++	    s += dibujaEspacio(n, a) + "├─›";
++	    s += toString(v.izquierdo, n + 1, a);
++	    s += dibujaEspacio(n, a) + "└─»";
++	    a[n] = false;
++	    s += toString(v.derecho, n + 1, a);
++	} else if (v.izquierdo != null) {
++	    s += dibujaEspacio(n, a) + "└─›";
++	    a[n] = false;
++	    s += toString(v.izquierdo, n + 1, a);
++	} else if (v.derecho != null) {
++	    s += dibujaEspacio(n, a) + "└─»";
++	    a[n] = false;
++	    s += toString(v.derecho, n + 1, a);
++	}
++	
++	return s;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/ArbolBinarioCompleto.java b/src/main/java/mx/unam/ciencias/edd/ArbolBinarioCompleto.java
+index 651a4da..53a92d1 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ArbolBinarioCompleto.java
++++ b/src/main/java/mx/unam/ciencias/edd/ArbolBinarioCompleto.java
+@@ -19,16 +19,26 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+         /* Inicializa al iterador. */
+         private Iterador() {
+             // Aquí va su código.
++	    cola = new Cola<Vertice>();
++	    if(raiz != null)
++		cola.mete(raiz);
+         }
+ 
+         /* Nos dice si hay un elemento siguiente. */
+         @Override public boolean hasNext() {
+             // Aquí va su código.
++	    return !cola.esVacia();
+         }
+ 
+         /* Regresa el siguiente elemento en orden BFS. */
+         @Override public T next() {
+             // Aquí va su código.
++	    Vertice v = cola.saca();
++	    if(v.izquierdo != null)
++		cola.mete(v.izquierdo);
++	    if(v.derecho != null)
++		cola.mete(v.derecho);
++	    return v.elemento;
+         }
+     }
+ 
+@@ -57,6 +67,21 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("Elemento inválido.");
++	
++	Vertice n = nuevoVertice(elemento);
++	elementos++;
++	if (raiz == null) {
++	    raiz = n;
++	    return;
++	}
++	Vertice v = vertice(verticeConHueco());
++        n.padre = v;
++        if (v.izquierdo == null)
++            v.izquierdo = n;
++        else
++            v.derecho = n;
+     }
+ 
+     /**
+@@ -67,6 +92,21 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	Vertice v = vertice(busca(elemento));
++	if(v == null)
++	    return;	
++
++	elementos--;
++	if(elementos == 0) {
++	    raiz = null;
++	    return;
++	}
++   	Vertice uv = vertice(ultimoVertice());
++	v.elemento = uv.elemento;
++	if(uv.padre.izquierdo == uv)
++	    uv.padre.izquierdo = null;
++	else 
++	    uv.padre.derecho = null;
+     }
+ 
+     /**
+@@ -76,6 +116,7 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+      */
+     @Override public int altura() {
+         // Aquí va su código.
++	return altura(elementos);
+     }
+ 
+     /**
+@@ -85,6 +126,19 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+      */
+     public void bfs(AccionVerticeArbolBinario<T> accion) {
+         // Aquí va su código.
++	if (esVacia())
++	    return;
++	
++	Cola<Vertice> c = new Cola<Vertice>();
++	c.mete(raiz);
++	while (!c.esVacia()) {
++	    Vertice v = c.saca();
++	    accion.actua(v);
++	    if (v.izquierdo != null)
++		c.mete(v.izquierdo);
++	    if (v.derecho != null)
++		c.mete(v.derecho);
++	}
+     }
+ 
+     /**
+@@ -94,4 +148,58 @@ public class ArbolBinarioCompleto<T> extends ArbolBinario<T> {
+     @Override public Iterator<T> iterator() {
+         return new Iterador();
+     }
++    
++    /**
++     *
++     */
++    private VerticeArbolBinario<T> verticeConHueco() {
++	Pila<Boolean> r = new Pila<>();
++        Vertice v, t;
++        v = t = raiz;
++        int s = elementos;
++        while (s > 1) {
++            r.mete((s & 1) == 0);
++            s >>= 1;
++        }	
++        while (t != null) {
++            v = t;
++            if (r.saca())
++		t = t.izquierdo;
++	    else
++		t = t.derecho;
++        }
++	
++        return v;
++    }
++
++    /**
++     *
++     */
++    private VerticeArbolBinario<T> ultimoVertice() {
++        Cola<Vertice> c = new Cola<Vertice>();
++	c.mete(raiz);
++	Vertice u = raiz;
++        while (!c.esVacia()) {
++            Vertice a = c.saca();
++            u = a;
++            if (a.izquierdo != null)
++                c.mete(a.izquierdo);
++            if (a.derecho != null)
++                c.mete(a.derecho);
++        }
++
++        return u;
++    }
++
++    /**
++     *
++     */
++    private int altura(int x) {
++	int h;
++	if (x == 0)
++	    return -1;
++	for (h = 0; x > 1; h++)
++	    x /= 2;
++	return h;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/ArbolBinarioOrdenado.java b/src/main/java/mx/unam/ciencias/edd/ArbolBinarioOrdenado.java
+index e8685fa..2939d60 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ArbolBinarioOrdenado.java
++++ b/src/main/java/mx/unam/ciencias/edd/ArbolBinarioOrdenado.java
+@@ -26,16 +26,33 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+         /* Inicializa al iterador. */
+         private Iterador() {
+             // Aquí va su código.
++	    pila = new Pila<Vertice>();
++	    if (raiz == null)
++		return;
++	    pila.mete(raiz);
++	    Vertice v = raiz;
++	    while ((v = v.izquierdo) != null)
++		pila.mete(v);
+         }
+ 
+         /* Nos dice si hay un elemento siguiente. */
+         @Override public boolean hasNext() {
+             // Aquí va su código.
++	    return !pila.esVacia();
+         }
+ 
+         /* Regresa el siguiente elemento en orden DFS in-order. */
+         @Override public T next() {
+             // Aquí va su código.
++	    Vertice v = pila.saca();
++            if (v.derecho != null) {
++                Vertice w = v.derecho;
++		pila.mete(w);
++                while ((w = w.izquierdo) != null)
++                    pila.mete(w);
++	    }
++
++            return v.elemento;
+         }
+     }
+ 
+@@ -70,6 +87,16 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++            throw new IllegalArgumentException("Elemento no válido.");
++
++	Vertice v = nuevoVertice(elemento);
++        elementos++;
++	if (raiz == null)
++            raiz = v;
++        else
++            agrega(raiz, v);
++	ultimoAgregado = v;
+     }
+ 
+     /**
+@@ -80,6 +107,14 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	Vertice v = vertice(busca(elemento));
++        if (v == null)
++            return;
++
++	elementos--;
++	if (v.izquierdo != null && v.derecho != null)
++            v = intercambiaEliminable(v);
++        eliminaVertice(v);
+     }
+ 
+     /**
+@@ -93,6 +128,11 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     protected Vertice intercambiaEliminable(Vertice vertice) {
+         // Aquí va su código.
++	Vertice m = maximoSubarbol(vertice.izquierdo);
++        T e = m.elemento;
++        m.elemento = vertice.elemento;
++        vertice.elemento = e;
++	return m;
+     }
+ 
+     /**
+@@ -103,6 +143,16 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     protected void eliminaVertice(Vertice vertice) {
+         // Aquí va su código.
++	Vertice s = (vertice.izquierdo != null) ? vertice.izquierdo : vertice.derecho;
++        if (vertice.padre == null)
++	    raiz = s;
++	else
++	    if (vertice.padre.izquierdo == vertice)
++		vertice.padre.izquierdo = s;
++	    else
++		vertice.padre.derecho = s;
++	if (s != null)
++	    s.padre = vertice.padre;
+     }
+ 
+     /**
+@@ -114,6 +164,7 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     @Override public VerticeArbolBinario<T> busca(T elemento) {
+         // Aquí va su código.
++	return busca(raiz, elemento);
+     }
+ 
+     /**
+@@ -138,6 +189,24 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     public void giraDerecha(VerticeArbolBinario<T> vertice) {
+         // Aquí va su código.
++	Vertice a = vertice(vertice);
++        if (a.izquierdo == null)
++            return;
++	Vertice s = a.izquierdo;
++        s.padre = a.padre;
++        if (a.padre == null)
++            raiz = s;
++        else {
++            if (a.padre.izquierdo == a)
++                a.padre.izquierdo = s;
++            else
++                a.padre.derecho = s;
++        }
++	a.izquierdo = s.derecho;
++        if (a.izquierdo != null)
++            a.izquierdo.padre = a;
++        s.derecho = a;
++        a.padre = s;
+     }
+ 
+     /**
+@@ -147,6 +216,24 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     public void giraIzquierda(VerticeArbolBinario<T> vertice) {
+         // Aquí va su código.
++	Vertice a = vertice(vertice);
++        if (a.derecho == null)
++            return;
++	Vertice s = a.derecho;
++        s.padre = a.padre;
++        if (a.padre == null)
++            raiz = s;
++        else {
++            if (a.padre.derecho == a)
++                a.padre.derecho = s;
++            else
++                a.padre.izquierdo = s;
++        }
++        a.derecho = s.izquierdo;
++        if (a.derecho != null)
++            a.derecho.padre = a;
++        s.izquierdo = a;
++        a.padre = s;
+     }
+ 
+     /**
+@@ -156,6 +243,7 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     public void dfsPreOrder(AccionVerticeArbolBinario<T> accion) {
+         // Aquí va su código.
++	dfsPreOrder(raiz, accion);
+     }
+ 
+     /**
+@@ -165,6 +253,7 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     public void dfsInOrder(AccionVerticeArbolBinario<T> accion) {
+         // Aquí va su código.
++	dfsInOrder(raiz, accion);
+     }
+ 
+     /**
+@@ -174,6 +263,7 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+      */
+     public void dfsPostOrder(AccionVerticeArbolBinario<T> accion) {
+         // Aquí va su código.
++	dfsPostOrder(raiz, accion);
+     }
+ 
+     /**
+@@ -183,4 +273,83 @@ public class ArbolBinarioOrdenado<T extends Comparable<T>>
+     @Override public Iterator<T> iterator() {
+         return new Iterador();
+     }
++
++    /**
++     *
++     */
++    private void agrega(Vertice a, Vertice b) {
++	if (b.elemento.compareTo(a.elemento) <= 0) {
++            if (a.izquierdo == null) {
++                a.izquierdo = b;
++                b.padre = a;
++            } else
++                agrega(a.izquierdo, b);
++        } else {
++            if (a.derecho == null) {
++                a.derecho = b;
++                b.padre = a;
++            } else
++                agrega(a.derecho, b);
++        }
++    }
++
++    /**
++     *
++     */
++    private Vertice maximoSubarbol(Vertice v) {
++        if (v.derecho == null)
++            return v;
++        return maximoSubarbol(v.derecho);
++    }
++
++    /**
++     *
++     */
++    private VerticeArbolBinario<T> busca(Vertice v, T e) {
++	if (v == null)
++            return null;
++	
++	int c = e.compareTo(v.elemento);
++        if (c == 0)
++            return v;
++	if (c <= 0)
++            return busca(v.izquierdo, e);
++	return busca(v.derecho, e);
++    }
++
++    /**
++     *
++     */
++    private void dfsPreOrder(Vertice v, AccionVerticeArbolBinario<T> a) {
++        if (v == null)
++            return;
++	
++        a.actua(v);
++        dfsPreOrder(v.izquierdo, a);
++        dfsPreOrder(v.derecho, a);
++    }
++
++    /**
++     *
++     */
++    private void dfsInOrder(Vertice v, AccionVerticeArbolBinario<T> a) {
++        if (v == null)
++            return;
++	
++	dfsInOrder(v.izquierdo, a);
++	a.actua(v);
++	dfsInOrder(v.derecho, a);
++    }
++
++     /**
++     *
++     */
++    private void dfsPostOrder(Vertice v, AccionVerticeArbolBinario<T> a) {
++        if (v == null)
++            return;
++	
++	dfsPostOrder(v.izquierdo, a);
++	dfsPostOrder(v.derecho, a);
++	a.actua(v);
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/ArbolRojinegro.java b/src/main/java/mx/unam/ciencias/edd/ArbolRojinegro.java
+index 4a1268e..e068166 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ArbolRojinegro.java
++++ b/src/main/java/mx/unam/ciencias/edd/ArbolRojinegro.java
+@@ -32,6 +32,8 @@ public class ArbolRojinegro<T extends Comparable<T>>
+          */
+         public VerticeRojinegro(T elemento) {
+             // Aquí va su código.
++	    super(elemento);
++	    color = Color.NINGUNO;
+         }
+ 
+         /**
+@@ -40,6 +42,9 @@ public class ArbolRojinegro<T extends Comparable<T>>
+          */
+         @Override public String toString() {
+             // Aquí va su código.
++	    if(color == Color.ROJO)
++		return String.format("R{%s}", elemento.toString());
++	    return String.format("N{%s}", elemento.toString());
+         }
+ 
+         /**
+@@ -58,6 +63,7 @@ public class ArbolRojinegro<T extends Comparable<T>>
+             @SuppressWarnings("unchecked")
+                 VerticeRojinegro vertice = (VerticeRojinegro)objeto;
+             // Aquí va su código.
++	    return (color == vertice.color && super.equals(objeto));
+         }
+     }
+ 
+@@ -75,6 +81,7 @@ public class ArbolRojinegro<T extends Comparable<T>>
+      */
+     public ArbolRojinegro(Coleccion<T> coleccion) {
+         // Aquí va su código.
++	super(coleccion);
+     }
+ 
+     /**
+@@ -85,6 +92,7 @@ public class ArbolRojinegro<T extends Comparable<T>>
+      */
+     @Override protected Vertice nuevoVertice(T elemento) {
+         // Aquí va su código.
++	return new VerticeRojinegro(elemento);
+     }
+ 
+     /**
+@@ -96,6 +104,7 @@ public class ArbolRojinegro<T extends Comparable<T>>
+      */
+     public Color getColor(VerticeArbolBinario<T> vertice) {
+         // Aquí va su código.
++	return rojinegro(vertice).color;
+     }
+ 
+     /**
+@@ -106,6 +115,10 @@ public class ArbolRojinegro<T extends Comparable<T>>
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	super.agrega(elemento);
++	VerticeRojinegro vrn = rojinegro(ultimoAgregado);
++	vrn.color = Color.ROJO;
++	rebalancea(vrn);
+     }
+ 
+     /**
+@@ -116,6 +129,30 @@ public class ArbolRojinegro<T extends Comparable<T>>
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	VerticeRojinegro v = rojinegro(busca(elemento));
++	VerticeRojinegro ghost = null;
++	VerticeRojinegro h;
++
++        if (v == null)
++            return;
++	elementos--;
++	if (v.izquierdo != null && v.derecho != null)
++	    v = rojinegro(intercambiaEliminable(v));
++	if (v.izquierdo == null && v.derecho == null){
++	    ghost = rojinegro(nuevoVertice(null));
++	    ghost.color = Color.NEGRO;
++	    ghost.padre = v;
++	    v.izquierdo = ghost;
++	    h = ghost;
++	} else
++	    h = rojinegro(v.izquierdo != null ? v.izquierdo : v.derecho);
++	eliminaVertice(v);
++	if (rojo(h) || rojo(v))
++	    h.color = Color.NEGRO;
++	else
++	    rebalanceo(h);
++	if (ghost != null)
++	    eliminaVertice(ghost);
+     }
+ 
+     /**
+@@ -143,4 +180,158 @@ public class ArbolRojinegro<T extends Comparable<T>>
+                                                 "pueden girar a la derecha " +
+                                                 "por el usuario.");
+     }
++
++    /**
++     *
++     */
++    private VerticeRojinegro rojinegro(VerticeArbolBinario<T> v) {
++        return (VerticeRojinegro)v;
++    }
++
++    /**
++     *
++     */
++    private void rebalancea(VerticeRojinegro vrn) {
++	//Caso 1:
++	if(vrn.padre == null) {
++	    vrn.color = Color.NEGRO;
++	    return;
++	}
++
++	VerticeRojinegro padresanto = rojinegro(vrn.padre);
++	
++	//Caso 2:
++	if(nword(padresanto) == Color.NEGRO)
++	    return;
++	
++	VerticeRojinegro awelo = rojinegro(padresanto.padre);
++	VerticeRojinegro t =
++	    rojinegro(izq(padresanto) ? awelo.derecho : awelo.izquierdo);
++		
++	//Caso 3:
++	if(rojo(t)) {
++	    t.color = Color.NEGRO;
++	    padresanto.color = Color.NEGRO;
++	    awelo.color = Color.ROJO;
++	    rebalancea(awelo);
++	    return;
++	}
++
++	//Caso 4:
++	if(!izq(padresanto) && izq(vrn)) {
++	    super.giraDerecha(padresanto);
++	    VerticeRojinegro x = vrn;
++	    vrn = padresanto;
++	    padresanto = x;
++	} else if(izq(padresanto) && !izq(vrn)) {
++	    super.giraIzquierda(padresanto);
++	    VerticeRojinegro x = vrn;
++	    vrn = padresanto;
++	    padresanto = x;
++	}
++
++	//Caso 5:
++	padresanto.color = Color.NEGRO;
++	awelo.color = Color.ROJO;
++	if(izq(vrn))
++	    super.giraDerecha(awelo);
++	else
++	    super.giraIzquierda(awelo);
++    }
++
++    /**
++     *
++     */
++    private void rebalanceo(VerticeRojinegro vrn) {
++	//Caso 1:
++	if (vrn.padre == null)
++	    return;
++
++	VerticeRojinegro padresanto = rojinegro(vrn.padre);
++	VerticeRojinegro bro =
++	    rojinegro(izq(vrn) ? padresanto.derecho : padresanto.izquierdo);
++	
++	//Caso 2:
++	if (rojo(bro)) {
++	    padresanto.color = Color.ROJO;
++	    bro.color = Color.NEGRO;
++	    if(izq(vrn))
++		super.giraIzquierda(padresanto);
++	    else
++		super.giraDerecha(padresanto);
++	    padresanto = rojinegro(vrn.padre);
++	    bro = rojinegro(izq(vrn) ?
++			    padresanto.derecho : padresanto.izquierdo);
++	}
++
++	VerticeRojinegro s1 = rojinegro(bro.izquierdo);
++	VerticeRojinegro s2 = rojinegro(bro.derecho);
++
++	//Caso 3:
++	if (nword(padresanto) == Color.NEGRO && nword(bro) == Color.NEGRO &&
++	   nword(s1) == Color.NEGRO && nword(s2) == Color.NEGRO) {
++	    bro.color = Color.ROJO;
++	    rebalanceo(padresanto);
++	    return;
++	}
++
++	//Caso 4:
++	if (nword(bro) == Color.NEGRO && nword(s1) == Color.NEGRO &&
++	   nword(s2) == Color.NEGRO && rojo(padresanto)) {
++	    bro.color = Color.ROJO;
++	    padresanto.color = Color.NEGRO;
++	    return;
++	}
++
++	//Caso 5:
++	if ((izq(vrn) && rojo(s1) && nword(s2) == Color.NEGRO) ||
++	        (!izq(vrn) && nword(s1) == Color.NEGRO && rojo(s2))) {
++	    bro.color = Color.ROJO;
++	    if (rojo(s2))
++		s2.color = Color.NEGRO;
++	    if (rojo(s1))
++		s1.color = Color.NEGRO;
++	    if (izq(vrn))
++		super.giraDerecha(bro);
++	    else
++		super.giraIzquierda(bro);
++
++	    bro = rojinegro(izq(vrn) ?
++			    padresanto.derecho : padresanto.izquierdo);
++	    s1 = rojinegro(bro.izquierdo);
++	    s2 = rojinegro(bro.derecho);
++	}
++
++	//Caso 6:
++        bro.color = padresanto.color;
++	padresanto.color = Color.NEGRO;
++	if (izq(vrn)) {
++	    s2.color = Color.NEGRO;
++	    super.giraIzquierda(padresanto);
++	} else {
++	    s1.color = Color.NEGRO;
++	    super.giraDerecha(padresanto);
++	}
++    }
++
++    /**
++     *
++     */
++    private boolean izq(Vertice v) {
++	return v.padre.izquierdo == v;
++    }
++
++    /**
++     *
++     */
++    private boolean rojo(VerticeRojinegro v) {
++	return (v != null && v.color == Color.ROJO);
++    }
++
++    /**
++     *
++     */
++    private Color nword(VerticeRojinegro v) {
++	return v != null ? v.color : Color.NEGRO;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Arreglos.java b/src/main/java/mx/unam/ciencias/edd/Arreglos.java
+index 641317c..419f50f 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Arreglos.java
++++ b/src/main/java/mx/unam/ciencias/edd/Arreglos.java
+@@ -19,6 +19,7 @@ public class Arreglos {
+     public static <T> void
+     quickSort(T[] arreglo, Comparator<T> comparador) {
+         // Aquí va su código.
++	quickSort(arreglo, comparador, 0, arreglo.length-1);
+     }
+ 
+     /**
+@@ -40,6 +41,13 @@ public class Arreglos {
+     public static <T> void
+     selectionSort(T[] arreglo, Comparator<T> comparador) {
+         // Aquí va su código.
++	for(int i = 0; i < arreglo.length; i++) {
++	    int m = i;	    
++	    for(int j = i + 1; j < arreglo.length; j++)
++		if (comparador.compare(arreglo[j], arreglo[m]) < 0)
++		    m = j;
++	    swap(arreglo, i, m);
++	}
+     }
+ 
+     /**
+@@ -64,6 +72,19 @@ public class Arreglos {
+     public static <T> int
+     busquedaBinaria(T[] arreglo, T elemento, Comparator<T> comparador) {
+         // Aquí va su código.
++	int a = 0;
++	int b = arreglo.length - 1;
++	while(a <= b) {
++	    int m = (a + b)/2;
++	    if(comparador.compare(elemento, arreglo[m]) == 0)
++		return m;
++	    else if (comparador.compare(elemento, arreglo[m]) < 0)
++		b = m - 1;
++	    else 
++		a = m + 1;
++	}
++	
++	return -1;
+     }
+ 
+     /**
+@@ -78,4 +99,43 @@ public class Arreglos {
+     busquedaBinaria(T[] arreglo, T elemento) {
+         return busquedaBinaria(arreglo, elemento, (a, b) -> a.compareTo(b));
+     }
++
++    /**
++     *
++     */
++    private static <T> void swap(T[] a, int i, int j) {
++	if (a == null)
++            throw new IllegalArgumentException("No es posible el cambio.");
++	
++        T t = a[i];
++        a[i] = a[j];
++        a[j] = t;
++    }
++
++    /**
++     *
++     */
++    private  static <T> void
++	quickSort(T[] arr, Comparator<T> c, int a, int b) {
++	if (b <= a)
++	    return;
++	int i = a + 1;
++	int j = b;
++	while(i < j) {
++	    if(c.compare(arr[i], arr[a]) > 0 &&
++	       c.compare(arr[a], arr[j]) >= 0) {
++		swap(arr, i, j);
++		i = i + 1;
++		j = j - 1;
++	    } else if(c.compare(arr[i], arr[a]) <= 0)
++		i = i + 1;
++	    else 
++		j = j - 1;
++	}
++	if (c.compare(arr[i], arr[a]) > 0)
++	    i = i - 1;
++	swap(arr, a, i);
++	quickSort(arr, c, a, i - 1);
++	quickSort(arr, c, i + 1, b);
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Cola.java b/src/main/java/mx/unam/ciencias/edd/Cola.java
+index 8ab59f9..26efab4 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Cola.java
++++ b/src/main/java/mx/unam/ciencias/edd/Cola.java
+@@ -11,6 +11,17 @@ public class Cola<T> extends MeteSaca<T> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	if (esVacia())
++	    return "";
++
++	StringBuffer sb = new StringBuffer();
++	Nodo n = cabeza;
++	while(n != null) {
++	    sb.append(n.elemento + ",");
++	    n = n.siguiente;
++	}
++	
++	return sb.toString();
+     }
+ 
+     /**
+@@ -21,5 +32,15 @@ public class Cola<T> extends MeteSaca<T> {
+      */
+     @Override public void mete(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("El elemento no es válido.");
++	
++	Nodo n = new Nodo(elemento);
++	if(esVacia())
++	    cabeza = rabo = n;
++	else {
++	    rabo.siguiente = n;
++	    rabo = n;
++	}
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Diccionario.java b/src/main/java/mx/unam/ciencias/edd/Diccionario.java
+index 3ac50f9..a79330d 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Diccionario.java
++++ b/src/main/java/mx/unam/ciencias/edd/Diccionario.java
+@@ -22,6 +22,8 @@ public class Diccionario<K, V> implements Iterable<V> {
+         /* Construye una nueva entrada. */
+         private Entrada(K llave, V valor) {
+             // Aquí va su código.
++	    this.llave = llave;
++	    this.valor = valor;
+         }
+     }
+ 
+@@ -37,6 +39,8 @@ public class Diccionario<K, V> implements Iterable<V> {
+          * diccionario. */
+         private Iterador() {
+             // Aquí va su código.
++	    indice = -1;
++	    mueveIterador();
+         }
+ 
+         /* Nos dice si hay una siguiente entrada. */
+@@ -47,11 +51,23 @@ public class Diccionario<K, V> implements Iterable<V> {
+         /* Regresa la siguiente entrada. */
+         protected Entrada siguiente() {
+             // Aquí va su código.
++	    if (iterador == null)
++		throw new NoSuchElementException("No hay siguiente.");
++	    Entrada siguiente = iterador.next();
++	    if (!iterador.hasNext())
++		mueveIterador();
++	    return siguiente;
+         }
+ 
+         /* Mueve el iterador a la siguiente entrada válida. */
+         private void mueveIterador() {
+             // Aquí va su código.
++	    while (++indice < entradas.length)
++		if (entradas[indice] != null) {
++		    iterador = entradas[indice].iterator();
++		    return;
++		}
++	    iterador = null;
+         }
+     }
+ 
+@@ -62,6 +78,7 @@ public class Diccionario<K, V> implements Iterable<V> {
+         /* Regresa el siguiente elemento. */
+         @Override public K next() {
+             // Aquí va su código.
++	    return siguiente().llave;
+         }
+     }
+ 
+@@ -72,6 +89,7 @@ public class Diccionario<K, V> implements Iterable<V> {
+         /* Regresa el siguiente elemento. */
+         @Override public V next() {
+             // Aquí va su código.
++	    return siguiente().valor;
+         }
+     }
+ 
+@@ -130,6 +148,10 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public Diccionario(int capacidad, Dispersor<K> dispersor) {
+         // Aquí va su código.
++	this.dispersor = dispersor;
++        capacidad = (capacidad < MINIMA_CAPACIDAD) ? MINIMA_CAPACIDAD : capacidad;
++	capacidad = nextPow(capacidad);
++	entradas = nuevoArreglo(capacidad);
+     }
+ 
+     /**
+@@ -142,8 +164,25 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public void agrega(K llave, V valor) {
+         // Aquí va su código.
++	if (llave == null || valor == null)
++	    throw new IllegalArgumentException("La llave o el valor son nulos.");
++	int i;
++	i = dispersor.dispersa(llave) & (entradas.length - 1);
++	
++	Entrada e = new Entrada(llave, valor);
++	if (entradas[i] == null)
++	    entradas[i] = new Lista<Entrada>();
++	Entrada c = recorre(llave, i);
++	if (c != null)
++	    c.valor = valor;
++	else {
++	    entradas[i].agrega(e);
++	    elementos++;
++	}
++	if (carga() >= MAXIMA_CARGA)
++	    rehacer();
+     }
+-
++    
+     /**
+      * Regresa el valor del diccionario asociado a la llave proporcionada.
+      * @param llave la llave para buscar el valor.
+@@ -153,6 +192,14 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public V get(K llave) {
+         // Aquí va su código.
++	 if (llave == null)
++            throw new IllegalArgumentException("Llave no válida.");
++        int i;
++	i = dispersor.dispersa(llave) & (entradas.length - 1);
++        Entrada c = recorre(llave, i);
++        if (c == null)
++            throw new NoSuchElementException("No existe el elemento con esa llave.");
++        return c.valor;
+     }
+ 
+     /**
+@@ -163,6 +210,12 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public boolean contiene(K llave) {
+         // Aquí va su código.
++	if (llave == null)
++            return false;
++	int i;
++	i = dispersor.dispersa(llave) & (entradas.length - 1);
++        Entrada c = recorre(llave, i);
++        return c != null;
+     }
+ 
+     /**
+@@ -174,6 +227,17 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public void elimina(K llave) {
+         // Aquí va su código.
++	if (llave == null)
++            throw new IllegalArgumentException("Llave no válida.");
++	int i;
++	i = dispersor.dispersa(llave) & (entradas.length - 1);
++        Entrada c = recorre(llave, i);
++        if (c == null)
++            throw new NoSuchElementException("No existe el elemento con esa llave.");
++        entradas[i].elimina(c);
++        if (entradas[i].getLongitud() == 0)
++	    entradas[i] = null;
++        elementos--;
+     }
+ 
+     /**
+@@ -182,6 +246,11 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public int colisiones() {
+         // Aquí va su código.
++	int c = 0;
++        for (Lista<Entrada> l : entradas)
++            if (l != null)
++                c += l.getLongitud();
++        return (c == 0) ? c : c - 1;
+     }
+ 
+     /**
+@@ -191,6 +260,11 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public int colisionMaxima() {
+         // Aquí va su código.
++	int c = 0;
++        for (Lista<Entrada> l : entradas)
++            if (l != null && l.getLongitud() > c)
++                c = l.getLongitud();
++        return c - 1;
+     }
+ 
+     /**
+@@ -199,6 +273,7 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public double carga() {
+         // Aquí va su código.
++	return Double.valueOf(elementos) / entradas.length;
+     }
+ 
+     /**
+@@ -207,6 +282,7 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public int getElementos() {
+         // Aquí va su código.
++	return elementos;
+     }
+ 
+     /**
+@@ -216,6 +292,7 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public boolean esVacia() {
+         // Aquí va su código.
++	return elementos == 0;
+     }
+ 
+     /**
+@@ -223,6 +300,8 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     public void limpia() {
+         // Aquí va su código.
++	elementos = 0;
++	entradas = nuevoArreglo(entradas.length);
+     }
+ 
+     /**
+@@ -231,6 +310,17 @@ public class Diccionario<K, V> implements Iterable<V> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	if (elementos == 0)
++            return "{}";
++	StringBuffer sb = new StringBuffer();
++	sb.append("{ ");
++        Iterador i = new Iterador();
++        while (i.hasNext()) {
++            Entrada e = i.siguiente();
++	    sb.append("'").append(e.llave).append("': '").append(e.valor).append("', ");
++        }
++	sb.append("}");
++	return sb.toString();
+     }
+ 
+     /**
+@@ -246,6 +336,16 @@ public class Diccionario<K, V> implements Iterable<V> {
+         @SuppressWarnings("unchecked") Diccionario<K, V> d =
+             (Diccionario<K, V>)o;
+         // Aquí va su código.
++	if (d.elementos != elementos)
++            return false;
++        Iterador i = new Iterador();
++        while (i.hasNext()) {
++            Entrada e = i.siguiente();
++            if (!d.contiene(e.llave) ||
++                    !d.get(e.llave).equals(e.valor))
++                return false;
++        }
++        return true;
+     }
+ 
+     /**
+@@ -265,4 +365,41 @@ public class Diccionario<K, V> implements Iterable<V> {
+     @Override public Iterator<V> iterator() {
+         return new IteradorValores();
+     }
++
++    /**
++     *
++     */
++    private int nextPow(int x) {
++	x = x * 2;
++        int y = (int) Math.ceil(Math.log(x) / Math.log(2));
++        return (int) Math.pow(2, y);
++    }
++
++    /**
++     *
++     */
++    private Entrada recorre(K k, int i) {
++        if (entradas[i] != null)
++	    for (Entrada e : entradas[i])
++		if (e.llave.equals(k))
++		    return e;
++        return null;
++    }
++
++    /**
++     *
++     */
++    private void rehacer() {
++	Lista<Entrada>[] n = nuevoArreglo(entradas.length * 2);
++	Iterador i = new Iterador();
++	while (i.hasNext()) {
++	    Entrada s = i.siguiente();
++	    int j;
++	    j = dispersor.dispersa(s.llave) & (n.length - 1);
++	    if (n[j] == null)
++		n[j] = new Lista<Entrada>();
++	    n[j].agrega(s);
++	}
++	entradas = n;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Dispersores.java b/src/main/java/mx/unam/ciencias/edd/Dispersores.java
+index 0e35435..bacdd0c 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Dispersores.java
++++ b/src/main/java/mx/unam/ciencias/edd/Dispersores.java
+@@ -15,6 +15,15 @@ public class Dispersores {
+      */
+     public static int dispersaXOR(byte[] llave) {
+         // Aquí va su código.
++	int r = 0;
++	for (int n = 0; n < llave.length; n += 4) {
++	    byte w = llave[n];
++	    byte x = n + 1 < llave.length ? llave[n + 1] : 0;
++	    byte y = n + 2 < llave.length ? llave[n + 2] : 0;
++	    byte z = n + 3 < llave.length ? llave[n + 3] : 0;
++	    r ^= combina(w, x, y, z);
++	}
++	return r;
+     }
+ 
+     /**
+@@ -23,9 +32,64 @@ public class Dispersores {
+      * @return la dispersión de Bob Jenkins de la llave.
+      */
+     public static int dispersaBJ(byte[] llave) {
+-        // Aquí va su código.
++        // Aquí va su código.	
++       	int a = 0x9E3779B9;
++        int b = 0x9E3779B9;
++        int c = 0xFFFFFFFF;
++        int offset = 0;
++	while (offset <= llave.length) {
++	    byte w, x, y, z;
++	    w = offset < llave.length ? llave[offset] : 0;
++	    x = offset + 1 < llave.length ? llave[offset + 1] : 0;
++	    y = offset + 2 < llave.length ? llave[offset + 2] : 0;
++	    z = offset + 3 < llave.length ? llave[offset + 3] : 0;
++	    a += combina(z, y, x, w);
++	    offset += + 4;
++	    byte f, g, h, i;
++	    f = offset < llave.length ? llave[offset] : 0;
++	    g = offset + 1 < llave.length ? llave[offset + 1] : 0;
++	    h = offset + 2 < llave.length ? llave[offset + 2] : 0;
++	    i = offset + 3 < llave.length ? llave[offset + 3] : 0;
++            b += combina(i, h, g, f);
++	    offset += 4;
++	    byte l, m, n, o;
++	    if (offset + 4 <= llave.length) {
++		l = offset < llave.length ? llave[offset] : 0;
++		m = offset + 1 < llave.length ? llave[offset + 1] : 0;
++		n = offset + 2 < llave.length ? llave[offset + 2] : 0;
++		o = offset + 3 < llave.length ? llave[offset + 3] : 0;
++	    }
++	    else {
++		c += llave.length;
++		l = 0;
++		m = offset < llave.length ? llave[offset] : 0;
++		n = offset + 1 < llave.length ? llave[offset + 1] : 0;
++		o = offset + 2 < llave.length ? llave[offset + 2] : 0;
++	    }
++	    c += combina(o, n, m, l);
++	    offset += 4;
++	    a -= b + c;
++	    a ^= (c >>> 13);
++	    b -= c + a;
++	    b ^= (a << 8);
++	    c -= a + b;
++	    c ^= (b >>> 13);
++	    a -= b + c;
++	    a ^= (c >>> 12);
++	    b -= c + a;
++	    b ^= (a << 16);
++	    c -= a + b;
++	    c ^= (b >>> 5);
++	    a -= b + c;
++	    a ^= (c >>> 3);
++	    b -= c + a;
++	    b ^= (a << 10);
++	    c -= a + b;
++	    c ^= (b >>> 15);
++        }
++	return c;
+     }
+-
++    
+     /**
+      * Función de dispersión Daniel J. Bernstein.
+      * @param llave la llave a dispersar.
+@@ -33,5 +97,16 @@ public class Dispersores {
+      */
+     public static int dispersaDJB(byte[] llave) {
+         // Aquí va su código.
++	int d = 5381;
++	for (int j = 0; j < llave.length; j++)
++	    d += (d << 5) + (llave[j] & 0xFF);
++	return d;
++    }
++
++    /**
++     *
++     */
++    private static int combina(byte a, byte b, byte c, byte d) {
++	return ((a & 0xFF) << 24) | ((b & 0xFF) << 16) | ((c & 0xFF) << 8) | (d & 0xFF);
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Grafica.java b/src/main/java/mx/unam/ciencias/edd/Grafica.java
+index 27239d9..799c2df 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Grafica.java
++++ b/src/main/java/mx/unam/ciencias/edd/Grafica.java
+@@ -18,16 +18,19 @@ public class Grafica<T> implements Coleccion<T> {
+         /* Construye un nuevo iterador, auxiliándose de la lista de vértices. */
+         public Iterador() {
+             // Aquí va su código.
++	    iterador = vertices.iterator();
+         }
+ 
+         /* Nos dice si hay un siguiente elemento. */
+         @Override public boolean hasNext() {
+             // Aquí va su código.
++	    return iterador.hasNext();
+         }
+ 
+         /* Regresa el siguiente elemento. */
+         @Override public T next() {
+             // Aquí va su código.
++	    return iterador.next().elemento;
+         }
+     }
+ 
+@@ -49,41 +52,51 @@ public class Grafica<T> implements Coleccion<T> {
+         /* Crea un nuevo vértice a partir de un elemento. */
+         public Vertice(T elemento) {
+             // Aquí va su código.
++	    this.elemento = elemento;
++            this.color = Color.NINGUNO;
++            this.vecinos = new Lista<>();
+         }
+ 
+         /* Regresa el elemento del vértice. */
+         @Override public T get() {
+             // Aquí va su código.
++	    return elemento;
+         }
+ 
+         /* Regresa el grado del vértice. */
+         @Override public int getGrado() {
+             // Aquí va su código.
++	    return vecinos.getLongitud();
+         }
+ 
+         /* Regresa el color del vértice. */
+         @Override public Color getColor() {
+             // Aquí va su código.
++	    return color;
+         }
+ 
+         /* Regresa un iterable para los vecinos. */
+         @Override public Iterable<? extends VerticeGrafica<T>> vecinos() {
+             // Aquí va su código.
++	    return vecinos;
+         }
+ 
+         /* Define el índice del vértice. */
+         @Override public void setIndice(int indice) {
+             // Aquí va su código.
++	    this.indice = indice;
+         }
+ 
+         /* Regresa el índice del vértice. */
+         @Override public int getIndice() {
+             // Aquí va su código.
++	    return indice;
+         }
+ 
+         /* Compara dos vértices por distancia. */
+         @Override public int compareTo(Vertice vertice) {
+             // Aquí va su código.
++	    return Double.compare(distancia, vertice.distancia);
+         }
+     }
+ 
+@@ -99,26 +112,32 @@ public class Grafica<T> implements Coleccion<T> {
+          * peso especificado. */
+         public Vecino(Vertice vecino, double peso) {
+             // Aquí va su código.
++	    this.vecino = vecino;
++	    this.peso = peso;
+         }
+ 
+         /* Regresa el elemento del vecino. */
+         @Override public T get() {
+             // Aquí va su código.
++	    return vecino.elemento;
+         }
+ 
+         /* Regresa el grado del vecino. */
+         @Override public int getGrado() {
+             // Aquí va su código.
++	    return vecino.getGrado();
+         }
+ 
+         /* Regresa el color del vecino. */
+         @Override public Color getColor() {
+             // Aquí va su código.
++	    return vecino.color;
+         }
+ 
+         /* Regresa un iterable para los vecinos del vecino. */
+         @Override public Iterable<? extends VerticeGrafica<T>> vecinos() {
+             // Aquí va su código.
++	    return vecino.vecinos;
+         }
+     }
+ 
+@@ -140,6 +159,7 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public Grafica() {
+         // Aquí va su código.
++	vertices = new Lista<>();
+     }
+ 
+     /**
+@@ -149,6 +169,7 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public int getElementos() {
+         // Aquí va su código.
++	return vertices.getLongitud();
+     }
+ 
+     /**
+@@ -157,6 +178,7 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public int getAristas() {
+         // Aquí va su código.
++	return aristas;
+     }
+ 
+     /**
+@@ -167,6 +189,12 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++            throw new IllegalArgumentException("No hay elemento.");
++	else if (contiene(elemento))
++            throw new IllegalArgumentException("El elemento ya se está en la gráfica.");
++        Vertice v = new Vertice(elemento);
++        vertices.agrega(v);
+     }
+ 
+     /**
+@@ -180,6 +208,7 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void conecta(T a, T b) {
+         // Aquí va su código.
++	conecta (a, b, 1);
+     }
+ 
+     /**
+@@ -194,6 +223,17 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void conecta(T a, T b, double peso) {
+         // Aquí va su código.
++	if(a.equals(b))
++	    throw new IllegalArgumentException("Son los mismos elementos.");
++	if (sonVecinos(a, b))
++            throw new IllegalArgumentException("Los elementos ya son vecinos.");
++	if (peso <= 0)
++            throw new IllegalArgumentException("El peso no es válido.");	
++	Vertice v = (Vertice)vertice(a);
++        Vertice u = (Vertice)vertice(b);
++        v.vecinos.agrega(new Vecino(u, peso));
++        u.vecinos.agrega(new Vecino(v, peso));
++        aristas++;
+     }
+ 
+     /**
+@@ -206,6 +246,19 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void desconecta(T a, T b) {
+         // Aquí va su código.
++	if (!sonVecinos(a, b))
++            throw new IllegalArgumentException("Los elementos no están conectados.");
++	if (a.equals(b))
++	    throw new IllegalArgumentException("Son los mismos elementos.");	
++	Vertice v = (Vertice)vertice(a);
++        Vertice u = (Vertice)vertice(b);
++	for (Vecino chisme1 : v.vecinos)
++            if (chisme1.vecino.elemento.equals(u.elemento))
++                v.vecinos.elimina(chisme1);
++        for (Vecino chisme2 : u.vecinos)
++            if (chisme2.vecino.elemento.equals(v.elemento))
++                u.vecinos.elimina(chisme2);
++        aristas--;
+     }
+ 
+     /**
+@@ -215,6 +268,10 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public boolean contiene(T elemento) {
+         // Aquí va su código.
++	for (Vertice v : vertices)
++            if (v.elemento.equals(elemento))
++                return true;
++        return false;
+     }
+ 
+     /**
+@@ -226,6 +283,12 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	if (!contiene(elemento))
++	    throw new NoSuchElementException("No existe el elemento.");
++       	Vertice v = (Vertice)vertice(elemento);
++	for (Vecino chismoso : v.vecinos)
++	    desconecta(chismoso.vecino.elemento, v.elemento);
++	vertices.elimina(v);
+     }
+ 
+     /**
+@@ -238,6 +301,14 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public boolean sonVecinos(T a, T b) {
+         // Aquí va su código.
++	if(!contiene(a) || !contiene(b))
++	    throw new NoSuchElementException("Uno o ningún elemento está en la gráfica.");
++	Vertice v = (Vertice)vertice(a);
++        Vertice u = (Vertice)vertice(b);
++	for (Vecino chismoso : v.vecinos)
++            if (chismoso.vecino.elemento.equals(u.elemento))
++                return true;
++        return false;
+     }
+ 
+     /**
+@@ -252,6 +323,13 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public double getPeso(T a, T b) {
+         // Aquí va su código.
++	if(!contiene(a) || !contiene(b))
++	    throw new NoSuchElementException("Uno o ningún elemento está en la gráfica.");
++	Vertice v = (Vertice)vertice(a);
++        for (Vecino chismoso : v.vecinos)
++            if (chismoso.vecino.elemento.equals(b))
++                return chismoso.peso;
++	throw new IllegalArgumentException("Los elementos no están conectados.");
+     }
+ 
+     /**
+@@ -267,6 +345,23 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void setPeso(T a, T b, double peso) {
+         // Aquí va su código.
++        if (peso <= 0)
++            throw new IllegalArgumentException("El peso no es válido.");
++        if (!sonVecinos(a, b))
++            throw new IllegalArgumentException("Los vértices no son vecinos.");
++
++	Vertice v = (Vertice)vertice(a);
++        Vertice u = (Vertice)vertice(b);
++	for (Vecino chisme1 : v.vecinos)
++            if (chisme1.vecino.equals(u)) {
++                chisme1.peso = peso;
++                break;
++            }
++        for (Vecino chisme2 : u.vecinos)
++            if (chisme2.vecino.equals(v)) {
++                chisme2.peso = peso;
++                break;
++            }
+     }
+ 
+     /**
+@@ -277,6 +372,10 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public VerticeGrafica<T> vertice(T elemento) {
+         // Aquí va su código.
++	for (Vertice v : vertices)
++            if (v.elemento.equals(elemento))
++                return v;
++        throw new NoSuchElementException("El elemento no está en la gráfica.");
+     }
+ 
+     /**
+@@ -287,8 +386,19 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void setColor(VerticeGrafica<T> vertice, Color color) {
+         // Aquí va su código.
++	if (vertice == null || (vertice.getClass() != Vertice.class &&
++				vertice.getClass() != Vecino.class))
++	    throw new IllegalArgumentException("Vértice inválido");
++	if (vertice.getClass() == Vertice.class) {
++	    Vertice v = (Vertice)vertice;
++	    v.color = color;
++	}
++	if (vertice.getClass() == Vecino.class) {
++	    Vecino v = (Vecino)vertice;
++	    v.vecino.color = color;
++	}       
+     }
+-
++    
+     /**
+      * Nos dice si la gráfica es conexa.
+      * @return <code>true</code> si la gráfica es conexa, <code>false</code> en
+@@ -296,6 +406,11 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public boolean esConexa() {
+         // Aquí va su código.
++	maraton(vertices.getPrimero().elemento, g -> {}, new Pila<Vertice>());
++	for (Vertice v : vertices)
++            if (v.color == Color.ROJO)
++                return false;
++        return true;
+     }
+ 
+     /**
+@@ -305,6 +420,8 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void paraCadaVertice(AccionVerticeGrafica<T> accion) {
+         // Aquí va su código.
++	for (Vertice v : vertices)
++            accion.actua(v);
+     }
+ 
+     /**
+@@ -319,6 +436,8 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void bfs(T elemento, AccionVerticeGrafica<T> accion) {
+         // Aquí va su código.
++	maraton(elemento, accion, new Cola<Vertice>());
++        paraCadaVertice((v) -> setColor(v, Color.NINGUNO));
+     }
+ 
+     /**
+@@ -333,6 +452,8 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public void dfs(T elemento, AccionVerticeGrafica<T> accion) {
+         // Aquí va su código.
++	maraton(elemento, accion, new Pila<Vertice>());
++        paraCadaVertice((v) -> setColor(v, Color.NINGUNO));
+     }
+ 
+     /**
+@@ -342,6 +463,7 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public boolean esVacia() {
+         // Aquí va su código.
++	return vertices.esVacia();
+     }
+ 
+     /**
+@@ -349,6 +471,8 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public void limpia() {
+         // Aquí va su código.
++	vertices.limpia();
++	aristas = 0;
+     }
+ 
+     /**
+@@ -357,6 +481,20 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	StringBuffer sb = new StringBuffer();
++	sb.append("{");
++	for (Vertice v : vertices)
++            sb.append(v.elemento).append(", ");
++	sb.append("}, {");
++        Lista<T> asimetrica = new Lista<>();
++        for (Vertice u : vertices) {
++            for (Vecino chismoso : u.vecinos)
++                if (!asimetrica.contiene(chismoso.vecino.elemento))
++		    sb.append("(").append(u.elemento).append(", ").append(chismoso.vecino.elemento).append("), ");
++	    asimetrica.agrega(u.elemento);
++        }
++	sb.append("}");
++	return sb.toString();
+     }
+ 
+     /**
+@@ -370,6 +508,26 @@ public class Grafica<T> implements Coleccion<T> {
+             return false;
+         @SuppressWarnings("unchecked") Grafica<T> grafica = (Grafica<T>)objeto;
+         // Aquí va su código.
++	if (getAristas() != grafica.getAristas() || getElementos() != grafica.getElementos())
++            return false;
++	for (Vertice v : vertices) {
++	    Vertice u = (Vertice)grafica.vertice(v.elemento);
++	    boolean siEsta = false; 
++	    if (!grafica.contiene(v.elemento))
++                return false;
++	    if (v.vecinos.getLongitud() != u.vecinos.getLongitud())
++                return false;
++            for (Vecino chisme1 : v.vecinos) {
++		for (Vecino chisme2 : u.vecinos)
++                    if (chisme1.vecino.elemento.equals(chisme2.vecino.elemento)) {
++                        siEsta = true;
++                        break;
++                    }
++                if (!siEsta)
++                    return false;
++            }
++        }
++        return true;
+     }
+ 
+     /**
+@@ -394,6 +552,30 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public Lista<VerticeGrafica<T>> trayectoriaMinima(T origen, T destino) {
+         // Aquí va su código.
++	if (!contiene(origen) || !contiene(destino))
++            throw new NoSuchElementException("Elementos no incluidos  en la gráfica.");
++	for (Vertice v : vertices)
++            v.distancia = Double.MAX_VALUE;
++        Vertice s = (Vertice)vertice(origen);
++        s.distancia = 0;
++	Vertice t = (Vertice)vertice(destino);
++        if (origen.equals(destino)) {
++            Lista<VerticeGrafica<T>> tray = new Lista<>();
++            tray.agrega(s);
++            return tray;
++        }
++	Cola<Vertice> c = new Cola<>();
++        c.mete(s);
++        while (!c.esVacia()) {
++            s = c.saca();
++            for (Vecino chismoso : s.vecinos)
++                if (chismoso.vecino.distancia == Double.MAX_VALUE) {
++                    chismoso.vecino.distancia = s.distancia + 1;
++                    c.mete(chismoso.vecino);
++                }
++        }
++        return reconstruyeCamino((u, chismoso) ->
++				 chismoso.vecino.distancia == u.distancia - 1, t);
+     }
+ 
+     /**
+@@ -409,5 +591,67 @@ public class Grafica<T> implements Coleccion<T> {
+      */
+     public Lista<VerticeGrafica<T>> dijkstra(T origen, T destino) {
+         // Aquí va su código.
++	if (!contiene(origen) || !contiene(destino))
++            throw new NoSuchElementException("Elementos no incluidos  en la gráfica.");
++	for (Vertice v : vertices)
++	    v.distancia = Double.MAX_VALUE;
++	Vertice s = (Vertice)vertice(origen);
++	s.distancia = 0;
++	Vertice t = (Vertice)vertice(destino);
++        MonticuloDijkstra<Vertice> dijkstra;
++        int n = vertices.getElementos();
++	if (aristas > ((n * (n - 1)) / 2) - n)
++            dijkstra = new MonticuloArreglo<>(vertices);
++        else
++            dijkstra = new MonticuloMinimo<>(vertices);
++        while (!dijkstra.esVacia()) {
++            Vertice u = dijkstra.elimina();
++            for (Vecino chismoso : u.vecinos)
++                if (chismoso.vecino.distancia > u.distancia + chismoso.peso) {
++                    chismoso.vecino.distancia = u.distancia + chismoso.peso;
++                    dijkstra.reordena(chismoso.vecino);
++                }
++        }
++        return reconstruyeCamino
++	    ((v, chismoso) -> chismoso.vecino.distancia + chismoso.peso == v.distancia, t);
++    }
++
++    /**
++     *
++     */
++    private void maraton(T e, AccionVerticeGrafica<T> a, MeteSaca<Vertice> m) {
++	Vertice v = (Vertice)vertice(e);
++	paraCadaVertice((u) -> setColor(u, Color.ROJO));
++	v.color = Color.NEGRO;
++        m.mete(v);
++        while (!m.esVacia()) {
++            v = m.saca();
++	    a.actua(v);
++	    for (Vecino chismoso : v.vecinos)
++                if (chismoso.vecino.color == Color.ROJO) {
++                    chismoso.vecino.color = Color.NEGRO;
++                    m.mete(chismoso.vecino);
++                }
++        }
++    }
++
++    /**
++     *
++     */
++    private Lista<VerticeGrafica<T>> reconstruyeCamino(BuscadorCamino<T> b, Vertice s) {
++	Lista<VerticeGrafica<T>> tray = new Lista<>();
++        if (s.distancia == Double.MAX_VALUE)
++	    return new Lista<VerticeGrafica<T>>();
++	tray.agrega(s);
++        while (s.distancia != 0) {
++            for (Vecino v : s.vecinos) {
++                if (b.seSiguen(s, v)) {
++                    tray.agrega(v.vecino);
++                    s = v.vecino;
++                    break;
++                }
++            }
++        }
++        return tray.reversa();
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Lista.java b/src/main/java/mx/unam/ciencias/edd/Lista.java
+index ace1fe8..fd47ac2 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Lista.java
++++ b/src/main/java/mx/unam/ciencias/edd/Lista.java
+@@ -29,6 +29,7 @@ public class Lista<T> implements Coleccion<T> {
+         /* Construye un nodo con un elemento. */
+         private Nodo(T elemento) {
+             // Aquí va su código.
++	    this.elemento = elemento;
+         }
+     }
+ 
+@@ -42,36 +43,57 @@ public class Lista<T> implements Coleccion<T> {
+         /* Construye un nuevo iterador. */
+         private Iterador() {
+             // Aquí va su código.
++	    this.siguiente = cabeza;
+         }
+ 
+         /* Nos dice si hay un elemento siguiente. */
+         @Override public boolean hasNext() {
+             // Aquí va su código.
++	    return siguiente != null;
+         }
+ 
+         /* Nos da el elemento siguiente. */
+         @Override public T next() {
+             // Aquí va su código.
++	    if(!hasNext()) 
++		throw new NoSuchElementException("No hay más elementos.");
++
++	    T e = siguiente.elemento;
++	    anterior = siguiente;
++	    siguiente = siguiente.siguiente;
++	    return e;
+         }
+ 
+         /* Nos dice si hay un elemento anterior. */
+         @Override public boolean hasPrevious() {
+             // Aquí va su código.
++	    return anterior != null;
+         }
+ 
+         /* Nos da el elemento anterior. */
+         @Override public T previous() {
+             // Aquí va su código.
++	    if(!hasPrevious())
++		throw new NoSuchElementException("No hay elementos anteriores.");
++	    
++	    T e = anterior.elemento;
++	    siguiente = anterior;
++	    anterior = anterior.anterior;
++	    return e;
+         }
+ 
+         /* Mueve el iterador al inicio de la lista. */
+         @Override public void start() {
+             // Aquí va su código.
++	    this.anterior = null;
++	    this.siguiente = cabeza;
+         }
+ 
+         /* Mueve el iterador al final de la lista. */
+         @Override public void end() {
+             // Aquí va su código.
++	    this.anterior = rabo;
++	    this.siguiente = null;
+         }
+     }
+ 
+@@ -89,6 +111,7 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public int getLongitud() {
+         // Aquí va su código.
++	return longitud;
+     }
+ 
+     /**
+@@ -98,6 +121,7 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public int getElementos() {
+         // Aquí va su código.
++	return longitud;
+     }
+ 
+     /**
+@@ -107,6 +131,7 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public boolean esVacia() {
+         // Aquí va su código.
++	return cabeza == null;
+     }
+ 
+     /**
+@@ -119,6 +144,18 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("Elemento no válido.");
++	
++	Nodo n = new Nodo(elemento);
++	longitud ++;
++	if (rabo == null)
++	    cabeza = rabo = n;
++	else {
++	    rabo.siguiente = n;
++	    n.anterior = rabo;
++	    rabo = n;
++	}
+     }
+ 
+     /**
+@@ -130,6 +167,18 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public void agregaFinal(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("Elemento no válido.");
++	
++	Nodo n = new Nodo(elemento);
++	longitud ++;
++	if (rabo == null)
++	    cabeza = rabo = n;
++	else {
++	    rabo.siguiente = n;
++	    n.anterior = rabo;
++	    rabo = n;
++	}
+     }
+ 
+     /**
+@@ -141,6 +190,18 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public void agregaInicio(T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("Elemento no válido.");
++
++	Nodo n = new Nodo(elemento);
++	longitud ++;
++        if (cabeza == null)
++	    cabeza = rabo = n;
++	else {
++	    n.siguiente = cabeza;
++	    cabeza.anterior = n;
++	    cabeza = n;
++	}
+     }
+ 
+     /**
+@@ -160,6 +221,22 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public void inserta(int i, T elemento) {
+         // Aquí va su código.
++	if (elemento == null)
++	    throw new IllegalArgumentException("Elemento no válido.");
++	
++	if (i <= 0)
++	    agregaInicio(elemento);
++	else if (longitud <= i)
++	    agrega(elemento);
++	else {
++	    Nodo n = buscaNodo(get(i));
++	    Nodo m = new Nodo(elemento);
++	    n.anterior.siguiente = m;
++	    m.anterior = n.anterior;
++	    n.anterior = m;
++	    m.siguiente = n;
++	    longitud ++;
++	}
+     }
+ 
+     /**
+@@ -169,6 +246,25 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	if (esVacia() || elemento == null)
++	    return;
++	
++	Nodo n = buscaNodo(elemento);
++	if (n == null)
++	    throw new NoSuchElementException("No existe ese nodo.");
++	if (n == cabeza) {
++	    eliminaPrimero();
++	    return;
++	}
++	if (n == rabo) {
++	    eliminaUltimo();
++	    return;
++	}
++	if (n != cabeza && n != rabo) {
++	    n.anterior.siguiente = n.siguiente;
++	    n.siguiente.anterior = n.anterior;
++	    longitud --;
++	}
+     }
+ 
+     /**
+@@ -178,6 +274,20 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public T eliminaPrimero() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("La lista es vacía.");	    
++
++	else {
++	    T r = getPrimero();
++	    if(longitud == 1)
++		cabeza = rabo = null;
++	    else {
++		cabeza = cabeza.siguiente;
++		cabeza.anterior = null;
++	    }
++	    longitud --;
++	    return r;
++	}
+     }
+ 
+     /**
+@@ -187,6 +297,20 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public T eliminaUltimo() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("La lista es vacía.");
++
++	else {
++	    T r = getUltimo();
++	    if (longitud == 1)
++		cabeza = rabo = null;
++	    else {
++		rabo = rabo.anterior;
++		rabo.siguiente = null;
++	    }
++	    longitud--;
++	    return r;
++	}
+     }
+ 
+     /**
+@@ -197,6 +321,7 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public boolean contiene(T elemento) {
+         // Aquí va su código.
++	return buscaNodo(elemento) != null;
+     }
+ 
+     /**
+@@ -205,6 +330,14 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public Lista<T> reversa() {
+         // Aquí va su código.
++	Lista<T> r = new Lista<>();
++	Nodo n = cabeza;
++	while (n != null){
++	    r.agregaInicio(n.elemento);
++	    n = n.siguiente;
++	}
++	
++	return r;
+     }
+ 
+     /**
+@@ -214,6 +347,14 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public Lista<T> copia() {
+         // Aquí va su código.
++	Lista<T> c = new Lista<>();
++	Nodo n = cabeza;
++	while (n != null){
++	    c.agrega(n.elemento);
++		n = n.siguiente;
++	}
++	
++	return c;
+     }
+ 
+     /**
+@@ -221,6 +362,12 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public void limpia() {
+         // Aquí va su código.
++	if (esVacia())
++	    return;
++	else {
++	    cabeza = rabo = null;
++	    longitud = 0;
++	}
+     }
+ 
+     /**
+@@ -230,6 +377,9 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public T getPrimero() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("No existe ese primer elemento.");
++	return cabeza.elemento;
+     }
+ 
+     /**
+@@ -239,6 +389,9 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public T getUltimo() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("No existe ese último elemento.");
++	return rabo.elemento;
+     }
+ 
+     /**
+@@ -250,6 +403,17 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public T get(int i) {
+         // Aquí va su código.
++	if (i < 0 || i >= longitud)
++	    throw new ExcepcionIndiceInvalido("Elemento no incluido en la lista.");
++	
++	Nodo n = cabeza;
++	int c = 0;
++	while(c < i) {
++	    n = n.siguiente;
++	    c++;
++	}
++	
++	return n.elemento;
+     }
+ 
+     /**
+@@ -260,6 +424,16 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public int indiceDe(T elemento) {
+         // Aquí va su código.
++	int i = 0;
++	Nodo n = cabeza;
++	while (n != null) {
++	    if(n.elemento.equals(elemento))
++		return i;
++	    i++;
++	    n = n.siguiente;
++	}
++	
++	return -1;
+     }
+ 
+     /**
+@@ -268,6 +442,20 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	if (esVacia())
++	    return "[]";
++
++	StringBuffer sb = new StringBuffer();
++	sb.append("[");
++	Nodo n = cabeza;
++	sb.append(n.elemento);
++	while (n.siguiente != null) {
++	    sb.append(", ");
++	    n = n.siguiente;
++	    sb.append(n.elemento);
++	}
++	sb.append("]");
++	return sb.toString();
+     }
+ 
+     /**
+@@ -281,6 +469,19 @@ public class Lista<T> implements Coleccion<T> {
+             return false;
+         @SuppressWarnings("unchecked") Lista<T> lista = (Lista<T>)objeto;
+         // Aquí va su código.
++	if (this.longitud != lista.longitud)
++	    return false;
++	
++	Nodo n1 = this.cabeza;
++	Nodo n2 = lista.cabeza;
++	while (n1 != null && n2 != null) {
++	    if (!n1.elemento.equals(n2.elemento))
++		return false;
++	    n1 = n1.siguiente;
++	    n2 = n2.siguiente;
++	}
++
++	return true;
+     }
+ 
+     /**
+@@ -309,6 +510,7 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public Lista<T> mergeSort(Comparator<T> comparador) {
+         // Aquí va su código.
++	return mergeSort(copia(), comparador);
+     }
+ 
+     /**
+@@ -334,6 +536,16 @@ public class Lista<T> implements Coleccion<T> {
+      */
+     public boolean busquedaLineal(T elemento, Comparator<T> comparador) {
+         // Aquí va su código.
++	Nodo n = cabeza;
++       	while (n != null){
++	    if (comparador.compare(elemento, n.elemento) == 0)
++		return true;
++	    if (comparador.compare(elemento, n.elemento) < 0)
++		return false;
++	    n = n.siguiente;
++	    }
++	
++	return false;
+     }
+ 
+     /**
+@@ -350,4 +562,53 @@ public class Lista<T> implements Coleccion<T> {
+     boolean busquedaLineal(Lista<T> lista, T elemento) {
+         return lista.busquedaLineal(elemento, (a, b) -> a.compareTo(b));
+     }
++
++    /**
++     *
++     */
++     private Nodo buscaNodo(T e) {
++	Nodo n = cabeza;
++	while(n != null) {
++	    if(n.elemento.equals(e))
++		return n;
++	    n = n.siguiente;
++	}
++	
++	return null;
++    }
++
++    /**
++     *
++     */
++    private Lista<T> mergeSort(Lista<T> f, Comparator<T> c) {
++	if(f.esVacia() || f.getLongitud() == 1)
++	    return f;
++	
++	int m = f.getLongitud() / 2;
++	Lista<T> a = new Lista<T>();
++	for(int i = 0; i < m; i++)
++	    a.agrega(f.eliminaPrimero());
++	
++	return merge(a.mergeSort(c), f.mergeSort(c), c);
++    }
++    
++    /**
++     *
++     */
++    private Lista<T> merge(Lista<T> a, Lista<T> b, Comparator<T> c) {
++	Lista<T> l = new Lista<T>();
++	while(a.cabeza != null && b.cabeza != null) {
++	    int i = c.compare(a.cabeza.elemento, b.cabeza.elemento);
++	    if(i <= 0)
++		l.agregaFinal(a.eliminaPrimero());
++	    else 
++		l.agregaFinal(b.eliminaPrimero());
++	}
++	while(a.cabeza != null) 
++	    l.agregaFinal(a.eliminaPrimero());
++	while(b.cabeza != null) 
++	    l.agregaFinal(b.eliminaPrimero());
++	
++        return l;
++    }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/MeteSaca.java b/src/main/java/mx/unam/ciencias/edd/MeteSaca.java
+index 8864077..2084931 100644
+--- a/src/main/java/mx/unam/ciencias/edd/MeteSaca.java
++++ b/src/main/java/mx/unam/ciencias/edd/MeteSaca.java
+@@ -23,6 +23,7 @@ public abstract class MeteSaca<T> {
+          */
+         public Nodo(T elemento) {
+             // Aquí va su código.
++	    this.elemento = elemento;
+         }
+     }
+ 
+@@ -44,6 +45,15 @@ public abstract class MeteSaca<T> {
+      */
+     public T saca() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("No hay nada que sacar.");
++	
++	T e1 = cabeza.elemento;
++	if (cabeza.siguiente == null)
++	    cabeza = rabo = null;
++	else
++	    cabeza = cabeza.siguiente;
++	return e1;
+     }
+ 
+     /**
+@@ -54,6 +64,9 @@ public abstract class MeteSaca<T> {
+      */
+     public T mira() {
+         // Aquí va su código.
++	if (esVacia())
++	    throw new NoSuchElementException("No hay nada que sacar.");
++	return cabeza.elemento;
+     }
+ 
+     /**
+@@ -63,6 +76,7 @@ public abstract class MeteSaca<T> {
+      */
+     public boolean esVacia() {
+         // Aquí va su código.
++	return cabeza == null;
+     }
+ 
+     /**
+@@ -77,5 +91,15 @@ public abstract class MeteSaca<T> {
+             return false;
+         @SuppressWarnings("unchecked") MeteSaca<T> m = (MeteSaca<T>)object;
+         // Aquí va su código.
++	Nodo n1 = this.cabeza;
++	Nodo n2 = m.cabeza;
++	while (n1 != null && n2 != null) {
++	    if (!n1.elemento.equals(n2.elemento))
++		return false;
++	    n1 = n1.siguiente;
++	    n2 = n2.siguiente;
++	}
++	
++	return n1 == null && n2 == null;
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/MonticuloArreglo.java b/src/main/java/mx/unam/ciencias/edd/MonticuloArreglo.java
+index 125ce61..4eb1083 100644
+--- a/src/main/java/mx/unam/ciencias/edd/MonticuloArreglo.java
++++ b/src/main/java/mx/unam/ciencias/edd/MonticuloArreglo.java
+@@ -38,6 +38,9 @@ public class MonticuloArreglo<T extends ComparableIndexable<T>>
+      */
+     public MonticuloArreglo(Iterable<T> iterable, int n) {
+         // Aquí va su código.
++	arreglo = nuevoArreglo(n);
++	for (T elemento : iterable)
++	    agregaEnOrden(elemento, elementos++);
+     }
+ 
+     /**
+@@ -47,6 +50,20 @@ public class MonticuloArreglo<T extends ComparableIndexable<T>>
+      */
+     @Override public T elimina() {
+         // Aquí va su código.
++	if (elementos == 0)
++	    throw new IllegalStateException("El montículo está vacío.");
++	
++	T m = arreglo[0];
++        for (T e : arreglo)
++            if (m == null && e != null)
++                m = e;
++            else if (e != null && e.compareTo(m) <= 0)
++                m = e;
++	int i = m.getIndice();
++        m.setIndice(-1);
++        arreglo[i] = null;
++        elementos--;
++        return m;
+     }
+ 
+     /**
+@@ -58,6 +75,10 @@ public class MonticuloArreglo<T extends ComparableIndexable<T>>
+      */
+     @Override public T get(int i) {
+         // Aquí va su código.
++	if (i < 0 || i >= elementos)
++	    throw new NoSuchElementException("No se encuentra el elemento.");
++	return arreglo[i];
++	
+     }
+ 
+     /**
+@@ -67,6 +88,7 @@ public class MonticuloArreglo<T extends ComparableIndexable<T>>
+      */
+     @Override public boolean esVacia() {
+         // Aquí va su código.
++	return elementos == 0;
+     }
+ 
+     /**
+@@ -75,5 +97,14 @@ public class MonticuloArreglo<T extends ComparableIndexable<T>>
+      */
+     @Override public int getElementos() {
+         // Aquí va su código.
++	return elementos;
+     }
++
++    /**
++     *
++     */
++    private void agregaEnOrden(T e, int i) {
++	arreglo[i] = e;
++        e.setIndice(i);
++    } 
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/MonticuloMinimo.java b/src/main/java/mx/unam/ciencias/edd/MonticuloMinimo.java
+index a329235..7f17b55 100644
+--- a/src/main/java/mx/unam/ciencias/edd/MonticuloMinimo.java
++++ b/src/main/java/mx/unam/ciencias/edd/MonticuloMinimo.java
+@@ -18,11 +18,15 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+         /* Nos dice si hay un siguiente elemento. */
+         @Override public boolean hasNext() {
+             // Aquí va su código.
++	    return indice < elementos;
+         }
+ 
+         /* Regresa el siguiente elemento. */
+         @Override public T next() {
+             // Aquí va su código.
++	    if (indice >= elementos)
++		throw new NoSuchElementException("No hay siguiente elemento.");
++	    return arbol[indice++];
+         }
+     }
+ 
+@@ -38,21 +42,26 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+         /* Crea un nuevo comparable indexable. */
+         public Adaptador(T elemento) {
+             // Aquí va su código.
++	    this.elemento = elemento;
++	    indice = -1;
+         }
+ 
+         /* Regresa el índice. */
+         @Override public int getIndice() {
+             // Aquí va su código.
++	    return indice;
+         }
+ 
+         /* Define el índice. */
+         @Override public void setIndice(int indice) {
+             // Aquí va su código.
++	    this.indice = indice;
+         }
+ 
+         /* Compara un adaptador con otro. */
+         @Override public int compareTo(Adaptador<T> adaptador) {
+             // Aquí va su código.
++	    return elemento.compareTo(adaptador.elemento);
+         }
+     }
+ 
+@@ -75,6 +84,7 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     public MonticuloMinimo() {
+         // Aquí va su código.
++	arbol = nuevoArreglo(100);
+     }
+ 
+     /**
+@@ -100,6 +110,11 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     public MonticuloMinimo(Iterable<T> iterable, int n) {
+         // Aquí va su código.
++	arbol = nuevoArreglo(n);
++        for (T elemento : iterable)
++            agregaEnOrden(elemento, elementos++);
++        for (int m = n/2 - 1; m >= 0; m--)
++            monticuleaAbajo(m);
+     }
+ 
+     /**
+@@ -108,6 +123,15 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public void agrega(T elemento) {
+         // Aquí va su código.
++	if (elementos == arbol.length) {
++	    T[] arbolito = nuevoArreglo(elementos * 2);
++            for (int i = 0; i < elementos; i++)
++                arbolito[i] = arbol[i];
++            arbol = arbolito;
++	}
++	agregaEnOrden(elemento, elementos);
++	elementos++;
++	monticuleaArriba(elementos - 1);
+     }
+ 
+     /**
+@@ -117,6 +141,14 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public T elimina() {
+         // Aquí va su código.
++	if (elementos == 0)
++	    throw new IllegalStateException("El montículo está vacío.");
++	T raiz = arbol[0];
++	swap(0, elementos - 1);
++	arbol[elementos - 1].setIndice(-1);
++	elementos--;
++	monticuleaAbajo(0);
++	return raiz;
+     }
+ 
+     /**
+@@ -125,6 +157,14 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public void elimina(T elemento) {
+         // Aquí va su código.
++	int i = elemento.getIndice();
++	if (i < 0 || i >= elementos)
++	    return;
++	swap(i, elementos - 1);
++	arbol[elementos - 1].setIndice(-1);
++	elementos--;
++	if (i < elementos)
++            reordena(arbol[i]);
+     }
+ 
+     /**
+@@ -135,6 +175,10 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public boolean contiene(T elemento) {
+         // Aquí va su código.
++	int i = elemento.getIndice();
++      	if(i < 0 || i >= elementos)
++	    return false;
++	return arbol[i].equals(elemento);
+     }
+ 
+     /**
+@@ -144,6 +188,7 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public boolean esVacia() {
+         // Aquí va su código.
++	return elementos == 0;
+     }
+ 
+     /**
+@@ -151,6 +196,7 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public void limpia() {
+         // Aquí va su código.
++	elementos = 0;
+     }
+ 
+    /**
+@@ -159,6 +205,9 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public void reordena(T elemento) {
+         // Aquí va su código.
++	int i = elemento.getIndice();
++        monticuleaArriba(i);
++        monticuleaAbajo(i);
+     }
+ 
+     /**
+@@ -167,6 +216,7 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public int getElementos() {
+         // Aquí va su código.
++	return elementos;
+     }
+ 
+     /**
+@@ -178,6 +228,9 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      */
+     @Override public T get(int i) {
+         // Aquí va su código.
++	if (i < 0 || i >= elementos)
++	    throw new NoSuchElementException("No se encuentra el elemento.");
++	return arbol[i];
+     }
+ 
+     /**
+@@ -185,7 +238,11 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+      * @return una representación en cadena del montículo mínimo.
+      */
+     @Override public String toString() {
+-        // Aquí va su código.
++        // Aquí va su código.	
++	StringBuffer sb = new StringBuffer();
++	for (T elemento : arbol)
++	    sb.append(elemento).append(", ");
++	return sb.toString();
+     }
+ 
+     /**
+@@ -200,6 +257,12 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+         @SuppressWarnings("unchecked") MonticuloMinimo<T> monticulo =
+             (MonticuloMinimo<T>)objeto;
+         // Aquí va su código.
++	if (elementos != monticulo.elementos)
++            return false;
++        for (int i = 0; i < elementos; i++)
++            if (!arbol[i].equals(monticulo.arbol[i]))
++                return false;
++        return true;
+     }
+ 
+     /**
+@@ -220,5 +283,65 @@ public class MonticuloMinimo<T extends ComparableIndexable<T>>
+     public static <T extends Comparable<T>>
+     Lista<T> heapSort(Coleccion<T> coleccion) {
+         // Aquí va su código.
++	Lista<Adaptador<T>> l1 = new Lista<>();
++	for(T elemento : coleccion)
++	    l1.agrega(new Adaptador<T>(elemento));
++	Lista<T> l2 = new Lista<>();
++	MonticuloMinimo<Adaptador<T>> m = new MonticuloMinimo<>(l1);
++	while (!m.esVacia()) {
++	    Adaptador<T> e = m.elimina();
++	    l2.agrega(e.elemento);
++	}
++	return l2;
++    }
++
++    /**
++     *
++     */
++    private void swap(int i, int j) {
++        T t = arbol[j];
++        arbol[j] = arbol[i];
++        arbol[i] = t;
++        arbol[j].setIndice(j);
++        arbol[i].setIndice(i);
++    }
++
++    /**
++     *
++     */
++    private void agregaEnOrden(T e, int i) {
++        arbol[i] = e;
++        e.setIndice(i);
++    }
++    
++    /**
++     *
++     */
++    private void monticuleaArriba(int i) {
++        int padresanto = (i - 1)/2;
++        while (i > 0 && arbol[i].compareTo(arbol[padresanto]) < 0) {
++            swap(i, padresanto);
++	    i = padresanto;
++            padresanto = (i - 1)/2;
++	}
++    }
++    
++    /**
++     *
++     */
++    private void monticuleaAbajo(int i) {
++	while (true) {
++	    int bro = (2 * i) + 1;
++	    int sis = (2 * i) + 2;
++	    int ultimo = i;
++	    if (bro < elementos && arbol[bro].compareTo(arbol[ultimo]) < 0)
++		ultimo = bro;
++	    if (sis < elementos && arbol[sis].compareTo(arbol[ultimo]) < 0)
++		ultimo = sis;
++	    if (ultimo == i)
++		break;
++            swap(i, ultimo);
++	    i = ultimo;
++	}
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/Pila.java b/src/main/java/mx/unam/ciencias/edd/Pila.java
+index fc800e7..7e57f3f 100644
+--- a/src/main/java/mx/unam/ciencias/edd/Pila.java
++++ b/src/main/java/mx/unam/ciencias/edd/Pila.java
+@@ -11,6 +11,17 @@ public class Pila<T> extends MeteSaca<T> {
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	if(esVacia())
++	    return "";
++
++	StringBuffer sb = new StringBuffer();
++	Nodo n = cabeza;
++	while(n != null) {
++	    sb.append(n.elemento + "\n");
++	    n = n.siguiente;
++	}
++	
++	return sb.toString();
+     }
+ 
+     /**
+@@ -21,5 +32,15 @@ public class Pila<T> extends MeteSaca<T> {
+      */
+     @Override public void mete(T elemento) {
+         // Aquí va su código.
++	if(elemento == null)
++	    throw new IllegalArgumentException("El elemento no es válido.");
++
++	Nodo n = new Nodo(elemento);
++	if(cabeza == null) 
++	    cabeza = rabo = n;
++	else {
++	    n.siguiente = cabeza;
++	    cabeza = n;
++	}
+     }
+ }
+diff --git a/src/main/java/mx/unam/ciencias/edd/ValorIndexable.java b/src/main/java/mx/unam/ciencias/edd/ValorIndexable.java
+index 15ba2bf..b331047 100644
+--- a/src/main/java/mx/unam/ciencias/edd/ValorIndexable.java
++++ b/src/main/java/mx/unam/ciencias/edd/ValorIndexable.java
+@@ -20,6 +20,9 @@ public class ValorIndexable<T>
+      */
+     public ValorIndexable(T elemento, double valor) {
+         // Aquí va su código.
++	this.elemento = elemento;
++	this.valor = valor;
++	indice = -1;
+     }
+ 
+     /**
+@@ -28,6 +31,8 @@ public class ValorIndexable<T>
+      */
+     public T getElemento() {
+         // Aquí va su código.
++	return elemento;
++	
+     }
+ 
+     /**
+@@ -39,6 +44,7 @@ public class ValorIndexable<T>
+      */
+     @Override public int compareTo(ValorIndexable<T> valorIndexable) {
+         // Aquí va su código.
++	return Double.compare((valor), valorIndexable.valor);
+     }
+ 
+     /**
+@@ -47,6 +53,7 @@ public class ValorIndexable<T>
+      */
+     @Override public void setIndice(int indice) {
+         // Aquí va su código.
++	this.indice = indice;
+     }
+ 
+     /**
+@@ -55,6 +62,7 @@ public class ValorIndexable<T>
+      */
+     @Override public int getIndice() {
+         // Aquí va su código.
++	return indice;
+     }
+ 
+     /**
+@@ -63,6 +71,7 @@ public class ValorIndexable<T>
+      */
+     public void setValor(double valor) {
+         // Aquí va su código.
++	this.valor = valor;
+     }
+ 
+     /**
+@@ -71,6 +80,7 @@ public class ValorIndexable<T>
+      */
+     public double getValor() {
+         // Aquí va su código.
++	return valor;
+     }
+ 
+     /**
+@@ -85,6 +95,8 @@ public class ValorIndexable<T>
+         @SuppressWarnings("unchecked") ValorIndexable<T> valorIndexable =
+             (ValorIndexable<T>)objeto;
+         // Aquí va su código.
++	return this.elemento.equals(valorIndexable.elemento) &&
++            this.valor == valorIndexable.valor;
+     }
+ 
+     /**
+@@ -93,5 +105,6 @@ public class ValorIndexable<T>
+      */
+     @Override public String toString() {
+         // Aquí va su código.
++	return String.format("%s:%2.9f", elemento, valor);
+     }
+ }
